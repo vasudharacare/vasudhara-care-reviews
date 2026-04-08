@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Hair Oil Reviews</title>
+</head>
+
+<body style="font-family: Arial;">
+
+  <h1 style="text-align:center;">🌿 Vasudhara Hair Oil</h1>
+
+  <!-- ⭐ Rating & Review Section -->
+  <div style="background:#e8f5e9; padding:20px; border-radius:10px; max-width:500px; margin:auto;">
+    
+    <h2>Rate Our Product ⭐</h2>
+
+    <input type="number" id="rating" min="1" max="5" placeholder="Rating (1-5)" style="width:100%; padding:8px;">
+    <br><br>
+
+    <textarea id="comment" placeholder="Write your review" style="width:100%; padding:8px;"></textarea>
+    <br><br>
+
+    <button onclick="submitReview()" style="padding:10px; width:100%; background:green; color:white; border:none;">
+      Submit Review
+    </button>
+
+    <h3 style="margin-top:20px;">Customer Reviews:</h3>
+    <div id="reviews"></div>
+
+  </div>
+
+  <!-- 🔥 FIREBASE FULL SCRIPT -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
+    import { getFirestore, addDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCaCOIdWl1CBRrIOWGoUoDNGtfgScK0LHI",
+      authDomain: "vasudhara-care.firebaseapp.com",
+      projectId: "vasudhara-care",
+      storageBucket: "vasudhara-care.firebasestorage.app",
+      messagingSenderId: "741971146955",
+      appId: "1:741971146955:web:27db54d1b9e26d4228c34e",
+      measurementId: "G-T2Q3JHTHK1"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // Submit Review
+    window.submitReview = async function() {
+      const rating = document.getElementById("rating").value;
+      const comment = document.getElementById("comment").value;
+
+      if (!rating || !comment) {
+        alert("Please fill all fields");
+        return;
+      }
+
+      await addDoc(collection(db, "reviews"), {
+        rating: rating,
+        comment: comment,
+        time: new Date()
+      });
+
+      alert("Review submitted!");
+
+      document.getElementById("rating").value = "";
+      document.getElementById("comment").value = "";
+
+      loadReviews();
+    }
+
+    // Load Reviews
+    async function loadReviews() {
+      const querySnapshot = await getDocs(collection(db, "reviews"));
+      let html = "";
+
+      querySnapshot.forEach(doc => {
+        const data = doc.data();
+        html += `<p>⭐ ${data.rating} - ${data.comment}</p>`;
+      });
+
+      document.getElementById("reviews").innerHTML = html;
+    }
+
+    loadReviews();
+  </script>
+
+</body>
+</html>
